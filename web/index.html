@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>MediShield</title>
+<style>body{font-family:sans-serif;background:#0b1f3a;color:#fff;max-width:720px;margin:40px auto;padding:0 16px}
+.card{background:#13325c;padding:20px;border-radius:12px;margin:16px 0}input,button{padding:10px;margin:6px 0;border-radius:6px;border:0}
+button{background:#22c55e;color:#fff;cursor:pointer}.APPROVED{color:#4ade80}.REJECTED{color:#f87171}.MANUAL_REVIEW{color:#facc15}</style></head>
+<body><h1>MediShield</h1><p>Upload your doctor-visit report. Our AI reviewer checks your claim.</p>
+<div class="card"><input id="p" placeholder="Patient name"><br><input id="f" type="file"><br>
+<button onclick="send()">Submit claim</button><div id="r"></div></div>
+<div class="card"><h3>All claims</h3><div id="list"></div></div>
+<script>
+async function send(){const fd=new FormData();fd.append('patient',p.value||'Demo patient');fd.append('report',f.files[0]);
+const res=await fetch('/api/claims',{method:'POST',body:fd});const c=await res.json();
+r.innerHTML=`<p class="${c.verdict}"><b>${c.verdict}</b>: ${c.reason}</p>`;load();}
+async function load(){const c=await (await fetch('/api/claims')).json();
+list.innerHTML=c.map(x=>`<p>${x.patient}: <span class="${x.verdict}">${x.verdict}</span></p>`).join('')||'No claims yet';}
+load();
+</script></body></html>
